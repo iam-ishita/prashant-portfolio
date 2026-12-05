@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prashant Kumar Mishra</title>
+<meta name="description" content="Prashant Kumar Mishra — civil engineer building optimization, simulation and decision-support systems. NIT Goa.">
+<meta name="theme-color" content="#050608">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800;900&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a simulation lab at 2am — dark, exact, a little sci-fi
+   IDEA: the whole site is a post-processor viewport; you are looking at a solved FEA model
+   PICTURE: a live 3D air-beam bridge meshed and contoured in Abaqus' Mises rainbow; your cursor is the load
+   COLOUR/TYPE: void black, ink white, the 12-band contour spectrum as the only colour; Unbounded + Manrope
+   LAYOUT: full-bleed viewport hero with HUD corners, then panels that read like analysis reports */
+:root{color-scheme:dark;--bg:#050608;--bg2:#0b0d11;--ink:#eef0f3;--mute:#8a909b;--line:#1c2029;--b:#1f4bff;--c:#00d2ff;--g:#18e07a;--y:#e8ff00;--o:#ff8a00;--r:#ff2b2b;--spec:linear-gradient(90deg,#0000ff,#005dff,#00b9ff,#00ffe8,#00ff8b,#00ff2e,#2eff00,#8bff00,#e8ff00,#ffb900,#ff5d00,#ff0000)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:70px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.02;margin:0;text-wrap:balance}h2{font-size:clamp(34px,5.4vw,72px);font-weight:800;letter-spacing:-.03em}h3{font-size:20px;font-weight:500}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto}.band{padding:clamp(64px,9vw,140px) max(5vw,16px);position:relative}
+.mute{color:var(--mute)}.spec{background:var(--spec);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:1px solid #ffffff33;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;background:#ffffff08;backdrop-filter:blur(8px);transition:border-color .25s,background .25s,transform .25s}.btn:hover{border-color:#fff;background:#ffffff14;transform:translateY(-2px)}
+.btn.hot{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.hot:hover{background:var(--y);border-color:var(--y)}
+:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:fixed;inset:0 0 auto;z-index:20;padding:0 max(3vw,16px);height:64px;display:flex;align-items:center;gap:20px;transition:background .3s}
+nav.s{background:#050608cc;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.mark{font-family:Unbounded,system-ui,sans-serif;font-weight:900;font-size:16px;text-decoration:none;display:flex;align-items:center;gap:10px}.mark i{width:22px;height:8px;background:var(--spec);display:block;border-radius:2px}
+nav .l{margin-left:auto;display:flex;gap:6px}nav .l a{text-decoration:none;font-weight:500;font-size:14.5px;padding:8px 14px;border-radius:999px;color:#cfd3da}nav .l a:hover{background:#ffffff12;color:#fff}
+@media(max-width:720px){nav .l a:not(.k){display:none}}
+</style>
+<nav id="nav"><a class="mark" href="#top"><i></i>PM</a><div class="l"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#record">Record</a><a href="#stack">Stack</a><a class="k" href="#contact">Contact ↗</a></div></nav>
+
+<style>
+.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;background:radial-gradient(120% 80% at 70% 40%,#0d1420 0%,var(--bg) 60%)}
+#vp{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.hud{position:absolute;pointer-events:none;font-size:12.5px;color:var(--mute);line-height:1.5}
+.hud b{color:var(--ink);font-weight:700}
+.tl{top:84px;left:max(3vw,16px)}.tr{top:84px;right:max(3vw,16px);width:180px}
+.leg{display:grid;grid-template-columns:14px 1fr;gap:0 8px;margin-top:6px;font-variant-numeric:tabular-nums}.leg i{height:13px;display:block}
+.name{position:absolute;left:max(3vw,16px);right:max(3vw,16px);bottom:clamp(28px,6vh,64px);pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.name h1{font-size:clamp(48px,10.5vw,168px);font-weight:900;letter-spacing:-.055em;line-height:.86;text-shadow:0 0 60px #050608}
+.name h1 .sub2{display:block;font-size:max(15px,.2em);font-weight:300;letter-spacing:0;margin:.9em 0 0 .2em;color:#c9ced6;line-height:1.3;max-width:34ch}
+.name .side{pointer-events:auto;display:grid;gap:14px;justify-items:end;text-align:right}
+.ro{display:grid;grid-template-columns:repeat(3,auto);gap:4px 22px;font-size:12.5px;color:var(--mute);text-align:left}.ro b{display:block;font-family:Unbounded,system-ui,sans-serif;font-weight:500;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cue{position:absolute;left:50%;top:84px;transform:translateX(-50%);font-size:13px;color:#c9ced6;background:#ffffff0d;border:1px solid #ffffff1f;padding:6px 14px;border-radius:999px;pointer-events:none;backdrop-filter:blur(6px);white-space:nowrap;transition:opacity .6s}
+@media(max-width:820px){.name{grid-template-columns:minmax(0,1fr)}.name .side{justify-items:start;text-align:left}.tr{display:none}.cue{top:auto;bottom:calc(100% - 128px)}}
+@media(max-width:520px){.ro{grid-template-columns:repeat(2,auto)}.ro div:nth-child(3){display:none}.tl{display:none}}
+</style>
+<header class="hero" id="top">
+  <canvas id="vp" aria-label="Interactive 3D finite-element model of an inflatable air-beam bridge. Move the pointer to move the load."></canvas>
+  <div class="hud tl">Step-1 · Static, General<br>Model: <b>air-beam bridge</b><br>Elements: <b id="ne">1,680</b> S4R<br>Solved in <b id="ms">0.4 ms</b></div>
+  <div class="hud tr">S, Mises<br>(normalised, Avg 75%)<div class="leg" id="leg"></div></div>
+  <div class="cue" id="cue">Move your cursor — you are the load</div>
+  <div class="name">
+    <h1>Prashant<br><span class="spec">Mishra</span><span class="sub2">Civil engineer who turns six-hour design problems into two-second software. NIT Goa, class of 2027.</span></h1>
+    <div class="side">
+      <div class="ro"><div>Load at<b id="r1">0.50 L</b></div><div>Peak σ<b id="r2">1.000</b></div><div>δ max<b id="r3">0.021</b></div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn hot" href="#work">Enter the lab ↓</a><a class="btn" href="mailto:kumarmishraprashant8@gmail.com">Hire me</a></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.strip{height:6px;background:var(--spec)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.stats div{padding:clamp(28px,4vw,52px) max(3vw,16px);border-left:1px solid var(--line)}.stats div:first-child{border-left:0}
+.stats b{display:block;font-family:Unbounded,system-ui,sans-serif;font-weight:800;font-size:clamp(34px,4.6vw,64px);letter-spacing:-.04em;line-height:1;white-space:nowrap}
+.stats div>span{display:block;margin-top:12px;color:var(--mute);font-size:14.5px;max-width:22ch}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+<div class="strip" aria-hidden="true"></div>
+<section class="stats" aria-label="Highlights">
+  <div><b><span class="spec">₹1L</span></b><span>1st prize, NCB CemHack 2025</span></div>
+  <div><b data-n="10000" data-s="+">10k+</b><span>bridge designs evaluated in under a second</span></div>
+  <div><b data-n="98" data-s="%">98%</b><span>cut in design iteration time</span></div>
+  <div><b data-n="95" data-s="%">95%</b><span>agreement with nonlinear Abaqus FEA</span></div>
+</section>
+
+<style>
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;align-items:end;margin-bottom:clamp(36px,5vw,72px)}.head p{margin:0}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}}
+.proj{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:28px;overflow:hidden;margin-bottom:22px;background:var(--bg2);position:relative;isolation:isolate}
+.proj::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:var(--spec);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .4s;z-index:2;pointer-events:none}.proj:hover::before{opacity:1}
+.vis{position:relative;min-height:340px;background:radial-gradient(90% 90% at 50% 60%,#121a28,#07090c);border-right:1px solid var(--line)}.vis canvas{position:absolute;inset:0;width:100%;height:100%}
+.vis .badge{position:absolute;left:20px;top:20px;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;background:#ffffff10;border:1px solid #ffffff26;backdrop-filter:blur(6px)}
+.vis .badge.w{background:var(--spec);color:#050608;border:0}
+.txt{padding:clamp(24px,3.4vw,44px)}.txt h3{font-size:clamp(26px,3vw,40px);font-weight:800;letter-spacing:-.03em;margin-bottom:12px}
+.txt .sub{margin:0 0 22px;color:#c3c8d0}
+.mt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}.mt div{border-top:2px solid;padding-top:10px}.mt b{display:block;font-family:Unbounded,system-ui,sans-serif;font-weight:500;font-size:clamp(18px,2vw,24px);white-space:nowrap}.mt small{color:var(--mute);font-size:13px;line-height:1.35;display:block}
+.txt ul{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:9px;font-size:15.5px;color:#d3d7dd}.txt li{padding-left:20px;position:relative}.txt li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border:1.5px solid var(--c);transform:rotate(45deg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}.chips span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:#ffffff0c;color:#c3c8d0}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.proj:nth-child(even) .vis{order:2;border-right:0;border-left:1px solid var(--line)}
+@media(max-width:860px){.proj{grid-template-columns:minmax(0,1fr)}.proj .vis,.proj:nth-child(even) .vis{order:0;border:0;border-bottom:1px solid var(--line);min-height:240px}}
+@media(max-width:420px){.mt{grid-template-columns:minmax(0,1fr)}}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:40px}
+.more a{border:1px solid var(--line);border-radius:20px;padding:22px;text-decoration:none;display:block;background:var(--bg2);transition:border-color .25s,transform .25s}.more a:hover{border-color:#ffffff55;transform:translateY(-3px)}
+.more b{font-family:Unbounded,system-ui,sans-serif;font-weight:500;font-size:16px;display:block;margin-bottom:8px}.more span{font-size:14.5px;color:var(--mute)}
+</style>
+<section class="band" id="work"><div class="wrap">
+  <div class="head rv"><h2>Selected<br><span class="spec">systems</span></h2><p class="mute">Four builds. Each one takes a workflow engineers do by hand and replaces it with a solver that runs in a browser.</p></div>
+  <div id="projects"></div>
+  <h3 class="rv" style="margin-top:72px;font-weight:500">More on GitHub</h3>
+  <div class="more" id="more"></div>
+</div></section>
+
+<style>
+#experience{background:var(--bg2);border-block:1px solid var(--line)}
+.job{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(16px,4vw,64px);padding:40px 0;border-top:1px solid var(--line);position:relative}
+.job .when{font-family:Unbounded,system-ui,sans-serif;font-weight:500;font-size:15px}.job .when small{display:block;font-family:Manrope,system-ui,sans-serif;color:var(--mute);font-size:14px;margin-top:6px}
+.job h3{font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.02em;margin-bottom:6px}.job .org{color:var(--c);margin:0 0 16px;font-weight:500}
+.job ul{margin:0;padding-left:18px;display:grid;gap:8px;color:#d3d7dd}.job li::marker{color:var(--mute)}
+@media(max-width:720px){.job{grid-template-columns:minmax(0,1fr);gap:10px}}
+</style>
+<section class="band" id="experience"><div class="wrap">
+  <div class="head rv"><h2>Field &amp;<br><span class="spec">lab</span></h2><p class="mute">One research internship writing solvers, two inside working thermal power plants testing the concrete they stand on.</p></div>
+  <div id="jobs"></div>
+</div></section>
+
+<style>
+.aw{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.aw div{border-radius:22px;padding:26px;background:var(--bg2);border:1px solid var(--line);position:relative;overflow:hidden}
+.aw div::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--k)}
+.aw small{font-size:12.5px;color:var(--mute);display:block;margin-bottom:10px}.aw b{font-family:Unbounded,system-ui,sans-serif;font-weight:500;font-size:19px;line-height:1.25;display:block;margin-bottom:10px}.aw p{margin:0;font-size:15px;color:#c3c8d0}
+</style>
+<section class="band" id="record"><div class="wrap">
+  <div class="head rv"><h2>On the<br><span class="spec">record</span></h2><p class="mute">Prizes, national shortlists, a guest lecture, and 300+ students led.</p></div>
+  <div class="aw" id="awards"></div>
+</div></section>
+
+<style>
+#stack{border-top:1px solid var(--line)}
+.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(20px,3vw,44px)}
+.sk h3{font-size:13px;font-family:Manrope,system-ui,sans-serif;font-weight:700;color:var(--mute);padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.sk p{margin:0;display:flex;flex-wrap:wrap;gap:8px}.sk p span{padding:7px 13px;border-radius:999px;border:1px solid #ffffff22;font-size:14.5px}
+.edu{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.edu div{padding:24px;border-left:1px solid var(--line)}.edu div:first-child{border-left:0}.edu b{display:block;font-family:Unbounded,system-ui,sans-serif;font-weight:800;font-size:clamp(22px,2.6vw,32px);letter-spacing:-.03em;margin:6px 0 2px}.edu small{color:var(--mute);font-size:13.5px}
+@media(max-width:760px){.edu{grid-template-columns:repeat(2,minmax(0,1fr))}.edu div:nth-child(3){border-left:0}.edu div:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+<section class="band" id="stack"><div class="wrap">
+  <div class="head rv"><h2>The<br><span class="spec">toolkit</span></h2><p class="mute">Numerical methods underneath, product engineering on top.</p></div>
+  <div class="sk" id="skills"></div>
+  <div class="edu rv">
+    <div><small>B.Tech Civil Engineering</small><b>NIT Goa</b><small>2023 – May 2027</small></div>
+    <div><small>CGPA</small><b>7.48</b><small>out of 10</small></div>
+    <div><small>Class XII</small><b>90.8%</b><small>Senior secondary</small></div>
+    <div><small>Class X</small><b>95.4%</b><small>Secondary</small></div>
+  </div>
+</div></section>
+
+<style>
+.contact{text-align:center;overflow:hidden;border-top:1px solid var(--line);background:radial-gradient(60% 70% at 50% 110%,#1b2a52 0%,var(--bg) 70%)}
+.contact h2{font-size:clamp(40px,8vw,120px);font-weight:900;letter-spacing:-.05em;line-height:.92;margin-bottom:30px}
+.contact .mail{font-family:Unbounded,system-ui,sans-serif;font-weight:300;font-size:clamp(16px,2.4vw,28px);display:inline-block;margin-bottom:34px;overflow-wrap:anywhere;text-decoration:none;border-bottom:1px solid #ffffff44;padding-bottom:4px}.contact .mail:hover{border-color:var(--y)}
+.contact .row{justify-content:center}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:22px max(3vw,16px);font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+<section class="band contact" id="contact"><div class="wrap rv">
+  <h2>Six hours<br>→ <span class="spec">two seconds.</span></h2>
+  <p class="mute" style="max-width:52ch;margin:0 auto 26px">Open to roles and research for 2027 in optimisation, simulation, and AI for infrastructure. Send me the problem.</p>
+  <a class="mail" href="mailto:kumarmishraprashant8@gmail.com">kumarmishraprashant8@gmail.com</a>
+  <div class="row"><a class="btn hot" href="mailto:kumarmishraprashant8@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/prashant-mishra-2a4579318/" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn" href="https://github.com/kumarmishraprashant8-bot" target="_blank" rel="noopener">GitHub ↗</a></div>
+</div></section>
+<footer><span>© 2026 Prashant Kumar Mishra</span><span>Solved in your browser, no server needed</span></footer>
+
+<script>
+{
+const COL=[[0,0,255],[0,93,255],[0,185,255],[0,255,232],[0,255,139],[0,255,46],[46,255,0],[139,255,0],[232,255,0],[255,185,0],[255,93,0],[255,0,0]];
+const cm=(v,k=1)=>{const c=COL[Math.max(0,Math.min(11,Math.floor(v*12)))];return `rgb(${c[0]*k|0},${c[1]*k|0},${c[2]*k|0})`};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.getElementById('leg').innerHTML=COL.slice().reverse().map((c,i)=>`<i style="background:rgb(${c})"></i><span>+${(1-i/12).toFixed(3)}e+00</span>`).join('');
+const defl=(x,a)=>{const b=1-a;return x<=a?b*x*(1-b*b-x*x)/6:a*(1-x)*(2*x-x*x-a*a)/6};
+
+/* ---- hero: 3D air-beam bridge, painter's-sorted quads, perspective projection ---- */
+const cv=document.getElementById('vp'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,a=.5,ta=.5,yaw=-.55,pitch=.32,tp=.32,t=0,touched=0;
+const N=56,M=14,S=1.75,R=.13,Z=.42,A=.38;
+const size=()=>{DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR};
+const heroRO=new ResizeObserver(size);heroRO.observe(cv);
+document.getElementById('ne').textContent=(N*M*2).toLocaleString('en-IN');
+const proj=(x,y,z)=>{const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let X=x*cy-z*sy,Z1=x*sy+z*cy;let Y=y*cp-Z1*sp,Zz=y*sp+Z1*cp;const D=4.4,f=(W<700?W*.85:Math.min(W,H*1.5)*.62)/(Zz+D);const ox=W<820?W*.5:W*.56,oy=H*(W<820?.4:.44);return [ox+X*f,oy-Y*f,Zz]};
+const frame=()=>{const t0=performance.now();t+=.006;if(!touched&&!RM)ta=.5+.36*Math.sin(t*1.3);a+=(ta-a)*.09;pitch+=(tp-pitch)*.06;if(!RM)yaw=-.55+Math.sin(t*.5)*.38;
+ cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+ /* floor grid */
+ cx.lineWidth=1;for(let i=-8;i<=8;i++){for(const k of[0,1]){const p1=k?proj(i*.4,-.55,-3.2):proj(-3.2,-.55,i*.4),p2=k?proj(i*.4,-.55,3.2):proj(3.2,-.55,i*.4);cx.strokeStyle=`rgba(120,150,210,${.13-Math.abs(i)*.012})`;cx.beginPath();cx.moveTo(p1[0],p1[1]);cx.lineTo(p2[0],p2[1]);cx.stroke()}}
+ const amp=.55/.0215,Mx=s=>(s<=a?(1-a)*s:a*(1-s))/.25;
+ const P=[],Q=[];let peak=0,dm=0;
+ for(const side of[-1,1]){const g=[];for(let i=0;i<=N;i++){const s=i/N,x=(s-.5)*2*S,dv=defl(s,a)*amp*.25;dm=Math.max(dm,defl(s,a));const yc=A*(1-(2*s-1)**2)-dv;const row=[];for(let j=0;j<M;j++){const th=j/M*Math.PI*2;const st=Math.min(.999,Mx(s)/(4*a*(1-a))*Math.abs(Math.cos(th))*.97+.03);peak=Math.max(peak,st);row.push([...proj(x,yc+R*Math.cos(th),side*Z+R*Math.sin(th)),st])}g.push(row)}P.push(g)}
+ for(const g of P)for(let i=0;i<N;i++)for(let j=0;j<M;j++){const p=[g[i][j],g[i+1][j],g[i+1][(j+1)%M],g[i][(j+1)%M]];const ar=(p[1][0]-p[0][0])*(p[3][1]-p[0][1])-(p[3][0]-p[0][0])*(p[1][1]-p[0][1]);if(ar<0)continue;Q.push([p,(p[0][2]+p[2][2])/2,(p[0][3]+p[1][3]+p[2][3]+p[3][3])/4,j])}
+ Q.sort((u,v)=>v[1]-u[1]);
+ for(const [p,,v,j] of Q){const sh=.62+.38*Math.max(0,Math.cos(j/M*Math.PI*2-.6));cx.fillStyle=cm(v,sh);cx.strokeStyle='rgba(0,0,0,.45)';cx.lineWidth=.6;cx.beginPath();cx.moveTo(p[0][0],p[0][1]);for(let k=1;k<4;k++)cx.lineTo(p[k][0],p[k][1]);cx.closePath();cx.fill();cx.stroke()}
+ /* transverse ties */
+ for(let i=0;i<=N;i+=4){const s=i/N,x=(s-.5)*2*S,yc=A*(1-(2*s-1)**2)-defl(s,a)*amp*.25-R*.4,p1=proj(x,yc,-Z),p2=proj(x,yc,Z);cx.strokeStyle=cm(Mx(s)*.7,.85);cx.lineWidth=2;cx.beginPath();cx.moveTo(p1[0],p1[1]);cx.lineTo(p2[0],p2[1]);cx.stroke()}
+ /* supports */
+ for(const sx of[-S,S])for(const z of[-Z,Z]){const p=proj(sx,-.04,z),q=proj(sx,-.55,z);cx.fillStyle='#6b7380';cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0]-10,q[1]);cx.lineTo(q[0]+10,q[1]);cx.closePath();cx.globalAlpha=.85;cx.fill();cx.globalAlpha=1}
+ /* load */
+ const lx=(a-.5)*2*S,ly=A*(1-(2*a-1)**2)-defl(a,a)*amp*.25+R,top=proj(lx,ly+.95,0),bot=proj(lx,ly+.05,0);
+ const gr=cx.createLinearGradient(top[0],top[1],bot[0],bot[1]);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'#fff');cx.strokeStyle=gr;cx.lineWidth=4;cx.shadowColor='#fff';cx.shadowBlur=18;cx.beginPath();cx.moveTo(top[0],top[1]);cx.lineTo(bot[0],bot[1]);cx.stroke();
+ cx.fillStyle='#fff';cx.beginPath();cx.moveTo(bot[0]-10,bot[1]-16);cx.lineTo(bot[0]+10,bot[1]-16);cx.lineTo(bot[0],bot[1]+2);cx.closePath();cx.fill();cx.shadowBlur=0;
+ cx.font='700 15px Unbounded,system-ui';cx.fillText('P',top[0]+12,top[1]+18);
+ r1.textContent=a.toFixed(2)+' L';r2.textContent=peak.toFixed(3);r3.textContent=dm.toFixed(4);ms.textContent=(performance.now()-t0).toFixed(1)+' ms';
+ if(!RM&&vis)requestAnimationFrame(frame)};
+const [r1,r2,r3,ms]=['r1','r2','r3','ms'].map(i=>document.getElementById(i));let vis=true;
+new IntersectionObserver(e=>{const was=vis;vis=e[0].isIntersecting;if(vis&&!was&&!RM)requestAnimationFrame(frame)}).observe(cv);
+const cue=document.getElementById('cue');
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();const fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;touched=1;cue.style.opacity=0;ta=Math.min(.95,Math.max(.05,(fx-(W<820?.12:.2))/(W<820?.76:.7)));tp=.1+fy*.5;if(RM)frame()});
+cv.addEventListener('pointerleave',()=>{touched=0;tp=.32});
+size();frame();
+
+/* ---- content ---- */
+const P2=[
+ {t:'CivilGPT',tag:'1st Prize · NCB CemHack 2025',w:1,sub:'Concrete mix optimisation that understands plain language. Describe your constraints; get Pareto-optimal, IS-compliant mixes back.',m:[['500+','simulations per run','#00b9ff'],['−32%','embodied carbon','#00ff8b'],['8–15%','cost saved','#e8ff00']],b:['Multi-objective engine minimising cost and carbon together — 500+ constrained simulations in under 2 s with NumPy and SciPy.','LLM constraint parsing (Groq API) feeding the solver, so engineers describe the requirement instead of filling a form.','IS-standard filtering generates only feasible design spaces, then plots the Pareto front.'],c:['Python','SciPy','Groq LLM','Plotly','Streamlit'],d:'https://civilgpt1-zwr7qmxbbuxxoefzrxwzlf.streamlit.app',k:'pareto'},
+ {t:'Air-Beam Bridge Designer',tag:'Research · IIT Delhi',sub:'Parametric design and FEA pipeline for inflatable bridges, built in my research internship under Prof. Arnab Banerjee. The hero model is a nod to it.',m:[['10k+','designs in under 1 s','#00b9ff'],['98%','faster iteration','#00ff8b'],['95%','match to Abaqus','#e8ff00']],b:['Analytical solver on Timoshenko beam theory and membrane mechanics, 30+ design variables in real time.','Automatic Abaqus .inp generation — user parameters become executable FEA models, no manual preprocessing.','React and WebGL 3D front end over FastAPI; validated against nonlinear Abaqus runs.'],c:['React','WebGL','FastAPI','Abaqus','Python'],d:'https://airbeam-bridge.onrender.com',g:'https://github.com/kumarmishraprashant8-bot/airbeam-bridge',k:'tube'},
+ {t:'RainForge',tag:'TEC shortlist · Jal Shakti Hackathon 2026',sub:'GovTech decision support for urban rainwater harvesting — presented to the Technical Evaluation Committee at NIH Roorkee.',m:[['+35%','capital efficiency','#00b9ff'],['−70%','planning time','#00ff8b'],['< 2 s','50+ vendor combos','#e8ff00']],b:['Vendor allocation optimiser on cost, performance index and proximity — replacing 2–4 week manual workflows.','Geospatial hydrological modelling: React + Mapbox over FastAPI and PostgreSQL.','Anti-fraud verification with Exif geolocation and perceptual hashing to stop duplicate subsidy claims.'],c:['FastAPI','PostgreSQL','React','Mapbox','pHash'],d:'https://rain-forge-demo.vercel.app/',k:'field'},
+ {t:'RCC Beam Designer',tag:'Computational design engine',sub:'IS 456:2000 limit-state design for reinforced concrete beams, from loads to detailing, in one screen.',m:[['45 min','→ under 2 s','#00b9ff'],['12+','safety checks','#00ff8b'],['5–12%','less material','#e8ff00']],b:['Flexure, shear and serviceability checks automated across 40+ structural variables.','Optimisation loop over section geometry trims concrete volume and steel tonnage.','Live BMD, SFD and deflection plots with PDF and CSV report export.'],c:['Python','IS 456','Plotly','Streamlit'],d:'https://rcc-beam-designer-b6g83trclz6uggfye4ujb8.streamlit.app/',k:'bmd'}
+];
+const ext='target="_blank" rel="noopener"';
+document.getElementById('projects').innerHTML=P2.map((p,i)=>`<article class="proj rv"><div class="vis"><canvas data-k="${p.k}"></canvas><span class="badge${p.w?' w':''}">${p.tag}</span></div><div class="txt"><h3>${p.t}</h3><p class="sub">${p.sub}</p><div class="mt">${p.m.map(([a,b,c])=>`<div style="border-color:${c}"><b>${a}</b><small>${b}</small></div>`).join('')}</div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="chips">${p.c.map(c=>`<span>${c}</span>`).join('')}</div><div class="row"><a class="btn hot" href="${p.d}" ${ext}>Live demo ↗</a>${p.g?`<a class="btn" href="${p.g}" ${ext}>Source</a>`:''}</div></div></article>`).join('');
+const G='https://github.com/kumarmishraprashant8-bot/';
+document.getElementById('more').innerHTML=[['UIDAI Inclusion Risk Index','Predictive early-warning system flagging where people risk exclusion from Aadhaar services.','UIDAI-Aadhaar-Inclusion-Risk-Index'],['EduPulse','Hackathon build in TypeScript.','edupulse-hackathon'],['Aquawise','Python build.','Aquawise'],['airbeam-backend','FastAPI solver service behind the Air-Beam Bridge Designer.','airbeam-backend-clean']].map(([a,b,c])=>`<a class="rv" href="${G+c}" ${ext}><b>${a} ↗</b><span>${b}</span></a>`).join('');
+document.getElementById('jobs').innerHTML=[
+ ['Dec 2025 – Jan 2026','New Delhi','Research Intern','IIT Delhi · Supervisor Prof. Arnab Banerjee',['Built a parametric analysis and decision-support system for inflatable air-beam bridges: preliminary design went from 6 hours to under 2 seconds.','Scripted an Abaqus FEA pipeline in Python that writes fully compliant .inp files, removing manual preprocessing errors.','Analytical models on Timoshenko beam theory and membrane mechanics, validated to 95% against nonlinear FEA.']],
+ ['10 Dec 2025 – 20 Jan 2026','Anpara, Uttar Pradesh','Civil Engineering Intern','Anpara Thermal Power Project, UPRVUNL · Civil Maintenance Division-I',['Ran 28+ concrete quality tests (slump, cubes, compressive strength) with 100% IS 456 compliance.','Rebound hammer and UPV testing put in-situ strength at 30–34 MPa, consistent with M35.','Investigated a 2.5 m boiler-foundation crack; traced it to plastic shrinkage and recommended a cost-optimised monitoring plan.','Settlement and piezometer review: 52 mm max differential against an 80 mm limit. 357 hours, zero safety violations.']],
+ ['Dec 2024','Kahalgaon, Bihar','Civil Engineering Intern','NTPC Kahalgaon Super Thermal Power Station',['Site inspections across coal handling, boiler, turbine and water-treatment systems.','Assisted foundation work, reinforcement detailing and concrete testing on live structural jobs.','Studied QA/QC, fire-safety systems, scheduling and effluent treatment across engineering teams.']]
+].map(([w,l,r,o,b])=>`<div class="job rv"><div class="when">${w}<small>${l}</small></div><div><h3>${r}</h3><p class="org">${o}</p><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('');
+document.getElementById('awards').innerHTML=[
+ ['#ff0000','Winner','1st Prize — NCB CemHack for Green Infrastructure','₹1,00,000 and an incubation invite, for CivilGPT.'],
+ ['#ff5d00','National shortlist','Jal Shakti Hackathon 2026','Presented at NIH Roorkee among the top proposals, for RainForge.'],
+ ['#e8ff00','Leadership','Vice President, CESCo — NIT Goa','Led academic and technical initiatives for 300+ civil engineering students.'],
+ ['#00ff8b','Invited speaker','NICMAR University, Delhi','Online guest lecture on CivilGPT and AI-driven sustainable concrete, with Saatwik Shetye.'],
+ ['#00b9ff','Winner','1st Prize — Truss Making, Utkraanti 2025','Designed and optimised the winning load-bearing truss at NIT Goa.'],
+ ['#005dff','Round 1 cleared','Hack For Green Bharat','Team Nebula, sustainability-focused engineering solutions.']
+].map(([k,s,a,b])=>`<div class="rv" style="--k:${k}"><small>${s}</small><b>${a}</b><p>${b}</p></div>`).join('');
+document.getElementById('skills').innerHTML=[['Programming & data','Python NumPy Pandas SciPy SQL MATLAB'],['Optimisation & modelling','Multi-objective_optimisation Numerical_methods Parametric_analysis Data-driven_models'],['Product & deployment','FastAPI React Streamlit Plotly Docker Git Vercel'],['Engineering tools','Abaqus MIDAS_Gen AutoCAD Primavera LaTeX']].map(([a,b])=>`<div class="rv"><h3>${a}</h3><p>${b.split(' ').map(x=>`<span>${x.replace(/_/g,' ')}</span>`).join('')}</p></div>`).join('');
+
+/* ---- project visuals ---- */
+const arts={
+ pareto:(c,w,h,T)=>{for(let i=0;i<70;i++){const hs=k=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};const u=hs(1),v=hs(2);const x=w*.12+u*w*.78,y=h*.2+v*h*.62;const fr=Math.pow(u,.55)*.75+v*.6;c.fillStyle=cm(Math.min(.99,1-fr*.7),.9);c.globalAlpha=.55;c.beginPath();c.arc(x,y,3,0,7);c.fill()}c.globalAlpha=1;c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();for(let i=0;i<=40;i++){const u=i/40,x=w*.12+u*w*.78,y=h*.82-h*.62*(1-Math.pow(1-u,2.6));i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();const u=.5+.4*Math.sin(T),x=w*.12+u*w*.78,y=h*.82-h*.62*(1-Math.pow(1-u,2.6));c.fillStyle='#e8ff00';c.shadowColor='#e8ff00';c.shadowBlur=20;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.shadowBlur=0;c.fillStyle='#8a909b';c.font='12px Manrope';c.fillText('cost →',w*.82,h*.92);c.fillText('CO₂ ↑',w*.05,h*.15)},
+ tube:(c,w,h,T)=>{const n=40;for(let i=0;i<n;i++){const s=i/n,x=w*.1+s*w*.8,y=h*.62-Math.sin(s*Math.PI)*h*.32,a=.5+.35*Math.sin(T),st=(s<=a?(1-a)*s:a*(1-s))/.25;c.fillStyle=cm(Math.min(.99,st),.95);c.beginPath();c.ellipse(x,y,w*.012,h*.07,0,0,7);c.fill()}c.strokeStyle='#ffffff33';c.beginPath();c.moveTo(w*.06,h*.64);c.lineTo(w*.94,h*.64);c.stroke()},
+ field:(c,w,h,T)=>{const g=22;for(let x=0;x<w;x+=g)for(let y=0;y<h;y+=g){const v=(Math.sin(x*.012+T)+Math.cos(y*.017-T*.7)+Math.sin((x+y)*.008))/3*.5+.5;c.fillStyle=cm(v*.7,.35);c.fillRect(x,y,g-1,g-1)}const pts=[[.25,.35],[.5,.6],[.72,.3],[.8,.72]];c.strokeStyle='#fff';c.setLineDash([4,5]);c.beginPath();c.moveTo(w*.25,h*.35);c.lineTo(w*.5,h*.6);c.lineTo(w*.72,h*.3);c.moveTo(w*.5,h*.6);c.lineTo(w*.8,h*.72);c.stroke();c.setLineDash([]);pts.forEach(([x,y],i)=>{c.fillStyle=i==1?'#e8ff00':'#fff';c.beginPath();c.arc(w*x,h*y,i==1?9+2*Math.sin(T*3):5,0,7);c.fill()})},
+ bmd:(c,w,h,T)=>{const a=.5+.3*Math.sin(T),L=w*.8,x0=w*.1,y0=h*.35;for(let i=0;i<60;i++){const s=i/60,m=(s<=a?(1-a)*s:a*(1-s))/.25;c.fillStyle=cm(Math.min(.99,m),.95);c.fillRect(x0+s*L,y0+12,L/60+.5,m*h*.4)}c.fillStyle='#e9ecf1';c.fillRect(x0,y0-4,L,8);[x0,x0+L].forEach(x=>{c.beginPath();c.moveTo(x,y0+4);c.lineTo(x-9,y0+20);c.lineTo(x+9,y0+20);c.fill()});const px=x0+a*L;c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(px,y0-60);c.lineTo(px,y0-10);c.stroke();c.beginPath();c.moveTo(px-8,y0-18);c.lineTo(px+8,y0-18);c.lineTo(px,y0-5);c.fill()}
+};
+const pcs=[...document.querySelectorAll('.vis canvas')].map(el=>({el,c:el.getContext('2d'),k:el.dataset.k,on:false}));
+const pio=new IntersectionObserver(es=>es.forEach(e=>{const p=pcs.find(q=>q.el===e.target);p.on=e.isIntersecting}),{rootMargin:'100px'});pcs.forEach(p=>pio.observe(p.el));
+let T=0;const loop=()=>{T+=.012;for(const p of pcs){if(!p.on&&T>.02)continue;const d=Math.min(2,devicePixelRatio||1),w=p.el.clientWidth,h=p.el.clientHeight;if(p.el.width!==w*d){p.el.width=w*d;p.el.height=h*d}p.c.setTransform(d,0,0,d,0,0);p.c.clearRect(0,0,w,h);arts[p.k](p.c,w,h,T)}if(!RM)requestAnimationFrame(loop)};loop();
+
+/* ---- reveal, count-up, nav ---- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const el=e.target,n=+el.dataset.n,s=el.dataset.s;if(RM)return;const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/1400),v=Math.round(n*(1-Math.pow(1-k,3)));el.textContent=(n>=1000?(v/1000).toFixed(v>=n?0:1)+'k':v)+s;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.5});document.querySelectorAll('[data-n]').forEach(el=>cio.observe(el));
+const nav=document.getElementById('nav');addEventListener('scroll',()=>nav.classList.toggle('s',scrollY>40),{passive:true});
+}
+</script>
+</body>
+</html>
